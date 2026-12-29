@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="th" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWORD BATTLE • Official Arena Portal</title>
+
+    <!-- Google Fonts: Montserrat (Display Black), Prompt (Thai UI), JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@700;800;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Montserrat', 'sans-serif'],
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#07050a',
+                        panel: 'rgba(18, 14, 26, 0.68)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --mouse-x: 50vw;
+            --mouse-y: 35vh;
+        }
+
+        html, body {
+            background-color: #07050a;
+            color: #f3f0f8;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #07050a; }
+        ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.65); }
+
+        /* Top volumetric purple spotlight beam */
+        .top-spotlight {
+            background: radial-gradient(
+                ellipse 68% 58% at 50% -6%,
+                rgba(168, 85, 247, 0.50) 0%,
+                rgba(126, 34, 206, 0.28) 32%,
+                rgba(88, 28, 135, 0.10) 58%,
+                rgba(7, 5, 10, 0) 80%
+            );
+            filter: blur(18px);
+            pointer-events: none;
+        }
+
+        /* Secondary tight cone beam */
+        .top-beam-cone {
+            background: conic-gradient(
+                from 180deg at 50% 0%,
+                transparent 0deg,
+                rgba(192, 132, 252, 0.08) 145deg,
+                rgba(216, 180, 254, 0.26) 180deg,
+                rgba(192, 132, 252, 0.08) 215deg,
+                transparent 360deg
+            );
+            filter: blur(26px);
+            pointer-events: none;
+        }
+
+        /* Interactive mouse-tracking glow */
+        .mouse-spotlight {
+            background: radial-gradient(
+                520px circle at var(--mouse-x) var(--mouse-y),
+                rgba(168, 85, 247, 0.18),
+                rgba(236, 72, 153, 0.06) 36%,
+                transparent 70%
+            );
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Massive Hero Title: Line 1 (Solid White -> Soft Lavender) */
+        .hero-solid {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 0.88;
+            background: linear-gradient(180deg, #ffffff 18%, #f1eafb 58%, #d7c7f5 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 38px rgba(168, 85, 247, 0.38));
+        }
+
+        /* Massive Hero Title: Line 2 (Crisp Hollow Outlined) */
+        .hero-outline {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 0.90;
+            color: rgba(7, 5, 10, 0.18);
+            -webkit-text-stroke: 1.8px rgba(235, 224, 255, 0.82);
+            text-shadow: 0 0 32px rgba(168, 85, 247, 0.16);
+        }
+
+        @media (max-width: 640px) {
+            .hero-outline {
+                -webkit-text-stroke: 1.3px rgba(235, 224, 255, 0.88);
+            }
+        }
+
+        /* Active Nav Pill with Pink/Purple Border */
+        .nav-pill-active {
+            border: 1.2px solid rgba(232, 121, 249, 0.78);
+            background: rgba(168, 85, 247, 0.14);
+            box-shadow: 0 0 18px rgba(217, 70, 239, 0.25), inset 0 0 10px rgba(232, 121, 249, 0.12);
+            color: #ffffff;
+        }
+
+        /* Dark Glass Card */
+        .glass-card {
+            background: rgba(16, 12, 24, 0.62);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(192, 132, 252, 0.38);
+            background: rgba(24, 17, 36, 0.74);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px -12px rgba(168, 85, 247, 0.25);
+        }
+
+        /* Tagline smooth fade transition */
+        @keyframes taglineSlide {
+            0% { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+            15% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            85% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(-6px); filter: blur(4px); }
+        }
+        .tagline-anim {
+            animation: taglineSlide 3.4s ease-in-out forwards;
+        }
+
+        /* Scroll Mouse Indicator */
+        @keyframes scrollDot {
+            0% { transform: translateY(0); opacity: 0.9; }
+            60% { transform: translateY(10px); opacity: 0.2; }
+            100% { transform: translateY(0); opacity: 0.9; }
+        }
+        .scroll-dot {
+            animation: scrollDot 2s ease-in-out infinite;
+        }
+
+        /* Click Ripple Wave DOM Element */
+        @keyframes rippleExpand {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 0.75;
+                border-width: 2px;
+            }
+            100% {
+                width: 320px;
+                height: 320px;
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+        .click-ripple {
+            position: fixed;
+            border-radius: 9999px;
+            border-style: solid;
+            border-color: rgba(216, 180, 254, 0.85);
+            box-shadow: 0 0 24px rgba(192, 132, 252, 0.5), inset 0 0 18px rgba(236, 72, 153, 0.25);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 40;
+            animation: rippleExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Toast slide */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-in { animation: toastIn 0.25s ease forwards; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-purple-500/40 selection:text-white">
+
+    <!-- ================================================ -->
+    <!-- BACKGROUND ATMOSPHERE (Spotlight, Orbs, Stars)   -->
+    <!-- ================================================ -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <!-- Deep purple volumetric top spotlight -->
+        <div class="top-spotlight absolute -top-16 left-1/2 -translate-x-1/2 w-[140vw] max-w-[1600px] h-[72vh]"></div>
+        <div class="top-beam-cone absolute top-0 left-1/2 -translate-x-1/2 w-[100vw] h-[88vh]"></div>
+        <!-- Mouse-tracking spotlight -->
+        <div id="mouse-glow" class="mouse-spotlight absolute inset-0"></div>
+        <!-- Subtle ambient canvas for glowing orbs & twinkling 4-point stars -->
+        <canvas id="bg-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- FLOATING TOP NAVIGATION BAR                      -->
+    <!-- ================================================ -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+            <!-- Left: Brand Emblem + SWORD BATTLE -->
+            <a href="#home" onclick="setActiveNav('home')" class="flex items-center gap-2.5 group shrink-0">
+                <div class="relative w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-br from-purple-500/30 via-fuchsia-500/20 to-indigo-500/30 border border-purple-300/40 shadow-[0_0_20px_rgba(192,132,252,0.38)] group-hover:scale-105 transition-transform">
+                    <i data-lucide="swords" class="w-5 h-5 text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.7)]"></i>
+                </div>
+                <div class="flex items-baseline gap-1.5 text-sm sm:text-base tracking-wide">
+                    <span class="font-display font-black text-white">SWORD</span>
+                    <span class="font-display font-medium text-zinc-400">BATTLE</span>
+                </div>
+            </a>
+
+            <!-- Center: Menu Links (Desktop) -->
+            <nav class="hidden xl:flex items-center gap-1 text-[13px] font-medium text-zinc-300">
+                <a href="#home" data-nav="home" onclick="setActiveNav('home')" class="nav-link nav-pill-active px-4 py-1.5 rounded-full transition-all">หน้าแรก</a>
+                <a href="#rules" data-nav="rules" onclick="setActiveNav('rules')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">กฎเซิร์ฟเวอร์</a>
+                <a href="javascript:void(0)" onclick="openModal('whitelist-modal')" class="px-3.5 py-1.5 rounded-full hover:text-white transition-all">สมัคร Whitelist</a>
+                <a href="#shop" data-nav="shop" onclick="setActiveNav('shop')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">ร้านค้า</a>
+                <a href="#news" data-nav="news" onclick="setActiveNav('news')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">ข่าวสาร</a>
+                <a href="#bans" data-nav="bans" onclick="setActiveNav('bans')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">คดี / แบน</a>
+                <a href="#guide" data-nav="guide" onclick="setActiveNav('guide')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">คู่มือ</a>
+                <a href="#support" data-nav="support" onclick="setActiveNav('support')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">ช่วยเหลือ</a>
+                <a href="#support" data-nav="contact" onclick="setActiveNav('contact')" class="nav-link px-3.5 py-1.5 rounded-full hover:text-white transition-all">ติดต่อทีมงาน</a>
+            </nav>
+
+            <!-- Right: Search (Ctrl+K) + Login Button + Mobile Toggle -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="openSearchModal()" class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-xs text-zinc-300 transition-all backdrop-blur-md">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span>ค้นหา</span>
+                    <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 border border-white/10 text-zinc-300">Ctrl K</kbd>
+                </button>
+
+                <button onclick="openModal('login-modal')" class="px-4 sm:px-5 py-2 rounded-full bg-white hover:bg-purple-50 text-[#09060d] font-semibold text-xs sm:text-[13px] shadow-[0_0_24px_rgba(255,255,255,0.22)] hover:scale-[1.03] active:scale-[0.98] transition-all">
+                    เข้าสู่ระบบ
+                </button>
+
+                <button onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-full bg-white/[0.06] border border-white/15 text-white">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Slide-Down Menu -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-[#0c0814]/95 backdrop-blur-xl border-b border-white/10 px-4 py-4 space-y-1.5 text-sm">
+            <a href="#home" onclick="toggleMobileMenu(); setActiveNav('home')" class="block px-4 py-2.5 rounded-xl text-white bg-purple-500/15 border border-purple-400/30">หน้าแรก</a>
+            <a href="#rules" onclick="toggleMobileMenu(); setActiveNav('rules')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">กฎเซิร์ฟเวอร์</a>
+            <a href="javascript:void(0)" onclick="toggleMobileMenu(); openModal('whitelist-modal')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">สมัคร Whitelist</a>
+            <a href="#shop" onclick="toggleMobileMenu(); setActiveNav('shop')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">ร้านค้า</a>
+            <a href="#news" onclick="toggleMobileMenu(); setActiveNav('news')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">ข่าวสาร</a>
+            <a href="#bans" onclick="toggleMobileMenu(); setActiveNav('bans')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">คดี / แบน</a>
+            <a href="#guide" onclick="toggleMobileMenu(); setActiveNav('guide')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">คู่มือ</a>
+            <a href="#support" onclick="toggleMobileMenu(); setActiveNav('support')" class="block px-4 py-2.5 rounded-xl text-zinc-300 hover:bg-white/5">ช่วยเหลือ & ติดต่อทีมงาน</a>
+            <button onclick="toggleMobileMenu(); openSearchModal()" class="w-full flex items-center justify-center gap-2 mt-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-zinc-200 text-xs">
+                <i data-lucide="search" class="w-4 h-4"></i> ค้นหา (Ctrl + K)
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================ -->
+    <!-- MAIN CONTENT                                     -->
+    <!-- ================================================ -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION (Full-screen centerpiece) -->
+        <section id="home" class="min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20 pb-10 relative">
+
+            <!-- Massive Stacked Display Typography -->
+            <div class="select-none mb-7 sm:mb-9">
+                <h1 class="hero-solid text-[clamp(4.2rem,15.5vw,11.8rem)]">SWORD</h1>
+                <div class="hero-outline text-[clamp(3.9rem,14.8vw,11.2rem)] -mt-1 sm:-mt-2">BATTLE</div>
+            </div>
+
+            <!-- Glowing Status Pill -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/15 backdrop-blur-md mb-4">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+                </span>
+                <span class="text-[11px] sm:text-xs font-mono tracking-[0.18em] text-zinc-200 uppercase">SWORD BATTLE • OFFICIAL ARENA</span>
+            </div>
+
+            <!-- Welcome Line with Rotating Thai Taglines -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 text-sm sm:text-lg text-zinc-300 mb-7 min-h-[32px]">
+                <span>ยินดีต้อนรับสู่ <strong class="text-white font-semibold">SWORD BATTLE</strong> —</span>
+                <span id="rotating-tagline" class="text-purple-200 font-semibold tagline-anim">กติกาชัดเจน ยุติธรรม</span>
+            </div>
+
+            <!-- Action Button Row -->
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6">
+                <button onclick="openModal('whitelist-modal')" class="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-white hover:bg-purple-50 text-[#09060d] font-semibold text-xs sm:text-sm shadow-[0_0_32px_rgba(255,255,255,0.28)] hover:scale-[1.03] active:scale-[0.98] transition-all">
+                    <span>เข้าเล่น / สมัคร Whitelist</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+
+                <a href="#rules" onclick="setActiveNav('rules')" class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/15 text-zinc-100 font-medium text-xs sm:text-sm backdrop-blur-md transition-all">
+                    อ่านกฎเซิร์ฟเวอร์
+                </a>
+
+                <button onclick="showToast('กำลังคัดลอกลิงก์ Discord ทางการ: discord.gg/swordbattle', 'success')" class="inline-flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors">
+                    <span>Discord ทางการ</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-purple-300"></i>
+                </button>
+            </div>
+
+            <!-- Subtle Bottom Hint -->
+            <p class="text-[11px] sm:text-xs text-zinc-500 flex items-center gap-1.5 mb-8">
+                <span class="text-purple-300">✦</span> ขยับเมาส์ให้แสงหันตาม • คลิกเพื่อส่งคลื่นแสง
+            </p>
+
+            <!-- Scroll Mouse Indicator -->
+            <a href="#stats" aria-label="Scroll down" class="w-6 h-10 rounded-full border border-white/25 flex items-start justify-center p-1.5 hover:border-purple-400 transition-colors">
+                <span class="scroll-dot w-1 h-2 rounded-full bg-purple-200"></span>
+            </a>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- LIVE SERVER STATUS & STATS STRIP                 -->
+        <!-- ================================================ -->
+        <section id="stats" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                        <span>ผู้เล่นออนไลน์</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                    </div>
+                    <div id="stat-players" class="font-display font-black text-2xl sm:text-3xl text-white">1,428</div>
+                    <div class="text-[11px] text-emerald-400 mt-1">+14.2% จากเมื่อวาน</div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                        <span>ห้องที่เปิดอยู่</span>
+                        <i data-lucide="swords" class="w-4 h-4 text-purple-300"></i>
+                    </div>
+                    <div id="stat-rooms" class="font-display font-black text-2xl sm:text-3xl text-white">42</div>
+                    <div class="text-[11px] text-zinc-400 mt-1">1v1 / Royale / Guild</div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                        <span>ซีซั่นปัจจุบัน</span>
+                        <i data-lucide="trophy" class="w-4 h-4 text-amber-300"></i>
+                    </div>
+                    <div class="font-display font-black text-2xl sm:text-3xl text-white">S04</div>
+                    <div class="text-[11px] text-purple-300 mt-1">Eclipse of Blades</div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                        <span>ปิงเฉลี่ย (TH-BKK)</span>
+                        <i data-lucide="activity" class="w-4 h-4 text-cyan-300"></i>
+                    </div>
+                    <div id="stat-ping" class="font-display font-black text-2xl sm:text-3xl text-white">18 <span class="text-sm font-medium text-zinc-400">ms</span></div>
+                    <div class="text-[11px] text-emerald-400 mt-1">เสถียรภาพ 99.9%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: กฎเซิร์ฟเวอร์ (RULES)                    -->
+        <!-- ================================================ -->
+        <section id="rules" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="text-center mb-10">
+                <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">FAIR PLAY POLICY</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">กฎเซิร์ฟเวอร์</h2>
+                <p class="text-sm text-zinc-400 mt-2">กติกาชัดเจน ยุติธรรม เพื่อสังคมการดวลดาบที่สนุกที่สุด</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-300 mb-4">
+                        <i data-lucide="shield-ban" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-semibold text-white text-lg mb-2">ห้ามใช้โปรแกรมช่วยเล่น</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">ห้ามใช้ Macro, Auto-Parry, Script หรือ Exploit ใดๆ หากระบบตรวจพบหรือมีหลักฐานชัดเจน จะถูกแบนถาวรทันที</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-300 mb-4">
+                        <i data-lucide="message-square-heart" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-semibold text-white text-lg mb-2">เคารพซึ่งกันและกัน</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">งดใช้คำหยาบคายรุนแรง ดูหมิ่น เหยียด หรือก่อกวนการเล่นในแชทกลางและห้องแข่งขัน เพื่อบรรยากาศที่ดีของอารีน่า</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-300 mb-4">
+                        <i data-lucide="scale" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-semibold text-white text-lg mb-2">ห้ามล็อกผล / ปั๊มแรงก์</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">การสมยอมแพ้ชนะเพื่อปั่นคะแนน ELO หรือใช้หลายบัญชีเข้าแมตช์เดียวกันจะถูกรีเซ็ตแต้มและระงับสิทธิ์ลงแข่งขัน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: ร้านค้าไอเทม / สกินดาบ (SHOP)            -->
+        <!-- ================================================ -->
+        <section id="shop" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">ARMORY STORE</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ร้านค้าสกิน & ไอเทม</h2>
+                </div>
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterShop('all', this)" class="shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-[#09060d] transition-all">ทั้งหมด</button>
+                    <button onclick="filterShop('Mythic', this)" class="shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition-all">Mythic</button>
+                    <button onclick="filterShop('Legendary', this)" class="shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition-all">Legendary</button>
+                    <button onclick="filterShop('Pass', this)" class="shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition-all">Pass</button>
+                </div>
+            </div>
+
+            <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: ข่าวสาร & อัปเดต (NEWS)                  -->
+        <!-- ================================================ -->
+        <section id="news" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="mb-8">
+                <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">PATCH & ANNOUNCEMENTS</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ข่าวสาร & อัปเดต</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">Patch 2.4</span>
+                            <span class="text-zinc-500 font-mono">28 ธ.ค. 2026</span>
+                        </div>
+                        <h3 class="font-semibold text-white text-lg mb-2">เปิดตัวซีซั่น 4: Eclipse of Blades</h3>
+                        <p class="text-sm text-zinc-400">เพิ่มอารีน่าใหม่ “วิหารจันทคราส” พร้อมปรับสมดุลดาบใหญ่และเอฟเฟกต์ Parry แบบใหม่</p>
+                    </div>
+                    <button onclick="showToast('เปิดอ่านรายละเอียดแพตช์ 2.4 แล้ว', 'info')" class="mt-5 text-xs font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 self-start">อ่านเพิ่มเติม <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">Tournament</span>
+                            <span class="text-zinc-500 font-mono">22 ธ.ค. 2026</span>
+                        </div>
+                        <h3 class="font-semibold text-white text-lg mb-2">ศึกชิงเจ้ายุทธภพ TH Open #5</h3>
+                        <p class="text-sm text-zinc-400">เปิดรับสมัครทีม 3v3 ชิงเงินรางวัลรวม 50,000 บาท และฉายาแชมป์ประจำซีซั่น</p>
+                    </div>
+                    <button onclick="openModal('whitelist-modal')" class="mt-5 text-xs font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 self-start">สมัครเข้าร่วม <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">System</span>
+                            <span class="text-zinc-500 font-mono">15 ธ.ค. 2026</span>
+                        </div>
+                        <h3 class="font-semibold text-white text-lg mb-2">อัปเกรดเซิร์ฟเวอร์ TH-BKK-02</h3>
+                        <p class="text-sm text-zinc-400">ลดปิงเฉลี่ยลงเหลือ 18ms และรองรับผู้เล่นพร้อมกันได้เพิ่มขึ้น 2 เท่าในโหมด Guild War</p>
+                    </div>
+                    <button onclick="showToast('ระบบทำงานปกติ 99.9% Uptime', 'success')" class="mt-5 text-xs font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 self-start">ดูสถานะ <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: คดี / แบน (BAN LIST TABLE)              -->
+        <!-- ================================================ -->
+        <section id="bans" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">TRANSPARENCY LOG</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">กระดานตรวจสอบคดี / แบน</h2>
+                </div>
+                <input id="ban-search" type="text" placeholder="ค้นหาชื่อผู้เล่นหรือรหัสคดี..." oninput="renderBans()" class="w-full sm:w-72 px-4 py-2 rounded-full bg-white/[0.04] border border-white/15 text-xs text-white placeholder-zinc-500 focus:border-purple-400 outline-none backdrop-blur-md">
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="border-b border-white/10 text-xs text-zinc-400 bg-white/[0.02]">
+                                <th class="py-3.5 px-5 font-medium">รหัสคดี</th>
+                                <th class="py-3.5 px-5 font-medium">ชื่อผู้เล่น</th>
+                                <th class="py-3.5 px-5 font-medium">สาเหตุ / ความผิด</th>
+                                <th class="py-3.5 px-5 font-medium">บทลงโทษ</th>
+                                <th class="py-3.5 px-5 font-medium">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bans-tbody" class="divide-y divide-white/[0.06] text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: คู่มือ & ช่วยเหลือ / ติดต่อทีมงาน          -->
+        <!-- ================================================ -->
+        <section id="guide" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- New Player Guide -->
+                <div class="glass-card rounded-2xl p-6 sm:p-8">
+                    <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">STARTER GUIDE</span>
+                    <h2 class="text-2xl font-bold text-white mt-2 mb-5">คู่มือผู้เล่นใหม่</h2>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-200 flex items-center justify-center font-mono text-xs shrink-0 border border-purple-400/30">1</span>
+                            <div><strong class="text-white block">สมัคร Whitelist</strong><span class="text-zinc-400">กรอกชื่อตัวละครและ Discord เพื่อรับสิทธิ์เข้าสู่เซิร์ฟเวอร์</span></div>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-200 flex items-center justify-center font-mono text-xs shrink-0 border border-purple-400/30">2</span>
+                            <div><strong class="text-white block">ฝึกพื้นฐานใน Sandbox</strong><span class="text-zinc-400">เรียนรู้จังหวะ Parry, Dash และคอมโบอาวุธทั้ง 4 สาย</span></div>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-200 flex items-center justify-center font-mono text-xs shrink-0 border border-purple-400/30">3</span>
+                            <div><strong class="text-white block">เข้าสู่ Ranked Arena</strong><span class="text-zinc-400">ไต่อันดับจาก Bronze สู่ Grandmaster เพื่อรับสกินประจำซีซั่น</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support & Contact -->
+                <div id="support" class="glass-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-mono tracking-[0.2em] text-purple-300 uppercase">SUPPORT CENTER</span>
+                        <h2 class="text-2xl font-bold text-white mt-2 mb-3">ช่วยเหลือ & ติดต่อทีมงาน</h2>
+                        <p class="text-sm text-zinc-400 mb-6">พบปัญหาเข้าเกมไม่ได้ รายงานผู้เล่นทำผิดกฎ หรือต้องการอุทธรณ์โทษแบน ทีมงานพร้อมดูแลทุกวัน 10:00 – 02:00 น.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="showToast('เปิดช่อง Ticket บน Discord แล้ว', 'success')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white text-[#09060d] font-semibold text-xs hover:bg-purple-50 transition-all">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> เปิด Ticket Discord
+                        </button>
+                        <button onclick="showToast('คัดลอกอีเมล support@swordbattle.gg แล้ว', 'info')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-medium text-xs transition-all">
+                            <i data-lucide="mail" class="w-4 h-4"></i> ส่งอีเมลถึงทีมงาน
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/[0.07] py-10 px-4 mt-8">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-black text-white">SWORD</span>
+                    <span class="font-display text-zinc-400">BATTLE</span>
+                    <span>• © 2026 Official Arena Portal</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="#rules" class="hover:text-zinc-300">กฎเซิร์ฟเวอร์</a>
+                    <a href="#bans" class="hover:text-zinc-300">คดี/แบน</a>
+                    <a href="#support" class="hover:text-zinc-300">ติดต่อทีมงาน</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ================================================ -->
+    <!-- COMMAND PALETTE SEARCH MODAL (Ctrl + K)          -->
+    <!-- ================================================ -->
+    <div id="search-modal" class="fixed inset-0 z-[90] hidden items-start justify-center pt-[14vh] px-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-[#110c1b] border border-white/15 shadow-[0_24px_80px_rgba(168,85,247,0.28)] overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
+                <i data-lucide="search" class="w-4 h-4 text-purple-300"></i>
+                <input id="cmd-search-input" type="text" placeholder="พิมพ์เพื่อค้นหาเมนู, กฎ, สกินดาบ, คดีแบน..." oninput="renderCommandPalette(this.value)" class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 outline-none">
+                <button onclick="closeModal('search-modal')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-zinc-300">ESC</button>
+            </div>
+            <div id="cmd-results" class="p-2 max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- LOGIN MODAL                                      -->
+    <!-- ================================================ -->
+    <div id="login-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-[#110c1b] border border-white/15 shadow-[0_24px_80px_rgba(168,85,247,0.25)] p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">เข้าสู่ระบบ</h3>
+                <button onclick="closeModal('login-modal')" class="p-1 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">ชื่อผู้ใช้ / อีเมล</label>
+                    <input required type="text" placeholder="player@swordbattle.gg" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-white outline-none focus:border-purple-400">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">รหัสผ่าน</label>
+                    <input required type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-white outline-none focus:border-purple-400">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-white hover:bg-purple-50 text-[#09060d] font-semibold text-sm transition-all">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- WHITELIST APPLICATION MODAL                      -->
+    <!-- ================================================ -->
+    <div id="whitelist-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-[#110c1b] border border-white/15 shadow-[0_24px_80px_rgba(168,85,247,0.28)] p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white">สมัคร Whitelist</h3>
+                    <p class="text-xs text-zinc-400">กรอกข้อมูลเพื่อเข้าสู่ SWORD BATTLE Official Arena</p>
+                </div>
+                <button onclick="closeModal('whitelist-modal')" class="p-1 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleWhitelist(event)" class="space-y-3.5">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">ชื่อในเกม (In-Game Name)</label>
+                    <input required type="text" placeholder="เช่น KazeBlade_TH" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-white outline-none focus:border-purple-400">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Discord Username</label>
+                    <input required type="text" placeholder="เช่น kazeblade#0001" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-white outline-none focus:border-purple-400">
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">อาวุธหลักที่ถนัด</label>
+                    <select class="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1328] border border-white/15 text-sm text-white outline-none focus:border-purple-400">
+                        <option>ดาบคาตานะ (Katana)</option>
+                        <option>เคลย์มอร์ (Greatsword)</option>
+                        <option>ดาบคู่ (Dual Blades)</option>
+                        <option>เรเปียร์ (Rapier)</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-white hover:bg-purple-50 text-[#09060d] font-semibold text-sm transition-all">ส่งใบสมัคร Whitelist →</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Stack -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================================================ -->
+    <!-- INTERACTIVE SCRIPTS                              -->
+    <!-- ================================================ -->
+    <script>
+        // 1. Mock Data
+        const shopItems = [
+            { id: 'S1', name: 'ดาบสุริยันต์เพลิงนิรันดร์', tier: 'Mythic', price: '1,290 ฿', color: 'from-amber-400/20 to-rose-500/20' },
+            { id: 'S2', name: 'คาตานะเงาจันทร์ทมิฬ', tier: 'Legendary', price: '590 ฿', color: 'from-purple-400/25 to-indigo-500/20' },
+            { id: 'S3', name: 'เคลย์มอร์ราชันย์เหล็ก', tier: 'Legendary', price: '490 ฿', color: 'from-cyan-400/20 to-blue-500/20' },
+            { id: 'S4', name: 'Battle Pass ซีซั่น 4', tier: 'Pass', price: '299 ฿', color: 'from-fuchsia-400/25 to-purple-600/20' }
+        ];
+
+        const banCases = [
+            { id: 'CASE-409', player: 'HackSlayer_007', reason: 'ตรวจพบโปรแกรม Auto-Parry', penalty: 'แบนถาวร', status: 'ยืนยันโทษ' },
+            { id: 'CASE-408', player: 'ShadowBugX', reason: 'ใช้ช่องโหว่ทะลุกำแพงอารีน่า', penalty: 'แบน 30 วัน', status: 'ยืนยันโทษ' },
+            { id: 'CASE-407', player: 'NoMercy99', reason: 'ล็อกผลคะแนน Ranked 1v1', penalty: 'รีเซ็ตแต้ม', status: 'ดำเนินการแล้ว' },
+            { id: 'CASE-406', player: 'ToxicBlade', reason: 'ใช้คำพูดไม่เหมาะสมซ้ำซาก', penalty: 'ปิดแชท 7 วัน', status: 'อยู่ระหว่างอุทธรณ์' }
+        ];
+
+        const quickActions = [
+            { title: 'หน้าแรก (Home)', desc: 'กลับสู่หน้า Hero หลัก', href: '#home' },
+            { title: 'กฎเซิร์ฟเวอร์', desc: 'Fair Play & ข้อตกลงการเล่น', href: '#rules' },
+            { title: 'สมัคร Whitelist', desc: 'เปิดฟอร์มขอสิทธิ์เข้าเล่นเซิร์ฟเวอร์', action: () => openModal('whitelist-modal') },
+            { title: 'ร้านค้าสกิน & ไอเทม', desc: 'ดูสกิน Mythic, Legendary และ Battle Pass', href: '#shop' },
+            { title: 'ข่าวสาร & อัปเดต', desc: 'Patch 2.4 และทัวร์นาเมนต์', href: '#news' },
+            { title: 'กระดานคดี / แบน', desc: 'ตรวจสอบสถานะโทษผู้เล่น', href: '#bans' },
+            { title: 'คู่มือผู้เล่นใหม่', desc: 'เริ่มต้นเล่น SWORD BATTLE', href: '#guide' },
+            { title: 'ช่วยเหลือ & ติดต่อทีมงาน', desc: 'เปิด Ticket Discord', href: '#support' }
+        ];
+
+        // 2. Rotating Thai Taglines
+        const taglines = [
+            'กติกาชัดเจน ยุติธรรม',
+            'ดวลดาบสุดมันส์ ไร้โปรแกรมช่วยเล่น',
+            'อัปเดตซีซั่นใหม่ทุกเดือน'
+        ];
+        let taglineIdx = 0;
+        setInterval(() => {
+            taglineIdx = (taglineIdx + 1) % taglines.length;
+            const el = document.getElementById('rotating-tagline');
+            el.classList.remove('tagline-anim');
+            void el.offsetWidth;
+            el.textContent = taglines[taglineIdx];
+            el.classList.add('tagline-anim');
+        }, 3400);
+
+        // 3. Mouse-Tracking Spotlight Glow
+        document.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+        });
+
+        // 4. Click Ripple Wave Effect (anywhere on page except modals/buttons if needed)
+        document.addEventListener('click', (e) => {
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 960);
+        });
+
+        // 5. Navbar scroll glass tint
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 40) {
+                nav.classList.add('bg-[#07050a]/75', 'backdrop-blur-xl', 'border-b', 'border-white/[0.06]');
+            } else {
+                nav.classList.remove('bg-[#07050a]/75', 'backdrop-blur-xl', 'border-b', 'border-white/[0.06]');
+            }
+        });
+
+        function setActiveNav(key) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('nav-pill-active', link.getAttribute('data-nav') === key);
+            });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // 6. Background Canvas: Glowing Floating Orbs & 4-Point Twinkling Stars
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initParticles() {
+            particles = [];
+            const orbCount = 12;
+            const starCount = 26;
+            for (let i = 0; i < orbCount; i++) {
+                particles.push({
+                    type: 'orb',
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: 3 + Math.random() * 8,
+                    vx: (Math.random() - 0.5) * 0.22,
+                    vy: (Math.random() - 0.5) * 0.22,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 2 === 0 ? '216, 180, 254' : '255, 255, 255'
+                });
+            }
+            for (let i = 0; i < starCount; i++) {
+                particles.push({
+                    type: 'star',
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: 3 + Math.random() * 5,
+                    vx: (Math.random() - 0.5) * 0.08,
+                    vy: (Math.random() - 0.5) * 0.08,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 3 === 0 ? '249, 168, 212' : '255, 255, 255'
+                });
+            }
+        }
+        initParticles();
+
+        function draw4PointStar(x, y, r, color, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = `rgba(${color}, ${alpha})`;
+            ctx.shadowColor = `rgba(${color}, 0.85)`;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 1.4);
+            ctx.quadraticCurveTo(0, 0, r * 1.4, 0);
+            ctx.quadraticCurveTo(0, 0, 0, r * 1.4);
+            ctx.quadraticCurveTo(0, 0, -r * 1.4, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -r * 1.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const t = performance.now() * 0.001;
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < -20) p.x = canvas.width + 20;
+                if (p.x > canvas.width + 20) p.x = -20;
+                if (p.y < -20) p.y = canvas.height + 20;
+                if (p.y > canvas.height + 20) p.y = -20;
+
+                const alpha = 0.28 + 0.55 * Math.abs(Math.sin(t * 1.1 + p.phase));
+                if (p.type === 'orb') {
+                    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
+                    g.addColorStop(0, `rgba(${p.color}, ${alpha})`);
+                    g.addColorStop(0.5, `rgba(192, 132, 252, ${alpha * 0.35})`);
+                    g.addColorStop(1, 'rgba(168, 85, 247, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    draw4PointStar(p.x, p.y, p.r, p.color, alpha);
+                }
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // 7. Render Shop & Bans
+        function filterShop(tier, btn) {
+            document.querySelectorAll('.shop-tab').forEach(b => {
+                b.className = 'shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition-all';
+            });
+            if (btn) btn.className = 'shop-tab px-4 py-1.5 rounded-full text-xs font-medium bg-white text-[#09060d] transition-all';
+            const list = tier === 'all' ? shopItems : shopItems.filter(x => x.tier === tier);
+            document.getElementById('shop-grid').innerHTML = list.map(item => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div class="h-28 rounded-xl bg-gradient-to-br ${item.color} border border-white/10 flex items-center justify-center">
+                        <i data-lucide="sword" class="w-10 h-10 text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.65)]"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/25">${item.tier}</span>
+                        <h3 class="font-semibold text-white mt-2 text-sm">${item.name}</h3>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                        <span class="font-display font-bold text-white">${item.price}</span>
+                        <button onclick="showToast('เพิ่ม ${item.name} ลงตะกร้าแล้ว', 'success')" class="px-3.5 py-1.5 rounded-full bg-white text-[#09060d] text-xs font-semibold hover:bg-purple-50 transition-all">สั่งซื้อ</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderBans() {
+            const q = document.getElementById('ban-search').value.toLowerCase();
+            const list = banCases.filter(c => c.id.toLowerCase().includes(q) || c.player.toLowerCase().includes(q));
+            document.getElementById('bans-tbody').innerHTML = list.map(c => `
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="py-3.5 px-5 font-mono text-xs text-purple-300">${c.id}</td>
+                    <td class="py-3.5 px-5 font-medium text-white">${c.player}</td>
+                    <td class="py-3.5 px-5 text-zinc-400 text-xs">${c.reason}</td>
+                    <td class="py-3.5 px-5 text-xs text-rose-300 font-medium">${c.penalty}</td>
+                    <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/[0.06] border border-white/10 text-zinc-200">${c.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // 8. Modals & Command Palette (Ctrl+K)
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        function openSearchModal() {
+            openModal('search-modal');
+            const inp = document.getElementById('cmd-search-input');
+            inp.value = '';
+            renderCommandPalette('');
+            setTimeout(() => inp.focus(), 50);
+        }
+        function renderCommandPalette(q) {
+            const lower = q.toLowerCase();
+            const res = quickActions.filter(a => a.title.toLowerCase().includes(lower) || a.desc.toLowerCase().includes(lower));
+            document.getElementById('cmd-results').innerHTML = res.map((a, i) => `
+                <button onclick="executeCmd(${i}, '${q}')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-purple-500/15 transition-colors flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-medium text-white">${a.title}</div>
+                        <div class="text-xs text-zinc-400">${a.desc}</div>
+                    </div>
+                    <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-zinc-500"></i>
+                </button>
+            `).join('') || `<div class="p-4 text-center text-xs text-zinc-500">ไม่พบรายการที่ค้นหา</div>`;
+            lucide.createIcons();
+        }
+        function executeCmd(index, q) {
+            const lower = q.toLowerCase();
+            const item = quickActions.filter(a => a.title.toLowerCase().includes(lower) || a.desc.toLowerCase().includes(lower))[index];
+            closeModal('search-modal');
+            if (!item) return;
+            if (item.action) item.action();
+            else if (item.href) window.location.hash = item.href;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openSearchModal();
+            } else if (e.key === 'Escape') {
+                ['search-modal', 'login-modal', 'whitelist-modal'].forEach(closeModal);
+            }
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            closeModal('login-modal');
+            showToast('เข้าสู่ระบบ SWORD BATTLE สำเร็จแล้ว!', 'success');
+        }
+
+        function handleWhitelist(e) {
+            e.preventDefault();
+            closeModal('whitelist-modal');
+            showToast('ส่งใบสมัคร Whitelist เรียบร้อยแล้ว รอทีมงานอนุมัติ', 'success');
+        }
+
+        // 9. Toast Helper
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const color = type === 'success' ? 'border-emerald-400/40 text-emerald-200' : 'border-purple-400/40 text-purple-100';
+            const el = document.createElement('div');
+            el.className = `toast-in pointer-events-auto px-4 py-2.5 rounded-full bg-[#150f21]/95 backdrop-blur-md border ${color} shadow-2xl text-xs sm:text-sm`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2600);
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            filterShop('all');
+            renderBans();
+        });
+    </script>
+</body>
+</html>
